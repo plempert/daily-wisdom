@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Wisdom</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#eef2f1, #121a1c);
+    --text: light-dark(#17282c, #dce6e5);
+    --muted: light-dark(#53686c, #93a8aa);
+    --line: light-dark(#cbd6d5, #2b3a3d);
+    --field: light-dark(#fbfdfc, #1a2528);
+    --accent: light-dark(#0b6470, #74c7d0);
+    --on-accent: light-dark(#ffffff, #0d2023);
+    --danger: light-dark(#a3322a, #f0958c);
+    --read: Charter, "Iowan Old Style", Georgia, serif;
+    --ui: system-ui, sans-serif;
+    --code: ui-monospace, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 var(--ui); }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 20px clamp(20px, 4vw, 48px); }
+  header .name { font: 600 19px var(--read); color: var(--text); text-decoration: none; margin-right: auto; }
+  nav { display: flex; gap: 20px; }
+  nav a { color: var(--muted); text-decoration: none; padding: 6px 0; border-bottom: 2px solid transparent; }
+  nav a:hover { color: var(--text); }
+  nav a[aria-current] { color: var(--text); border-color: var(--accent); }
+
+  main { max-width: 700px; margin: 0 auto; padding: clamp(28px, 7vh, 80px) 20px 96px; }
+  main:focus { outline: none; }
+  h1 { font: 600 clamp(30px, 5vw, 44px)/1.15 var(--read); letter-spacing: -.015em; text-wrap: balance; margin: 0 0 28px; overflow-wrap: anywhere; }
+
+  .prose { font: 20px/1.65 var(--read); overflow-wrap: anywhere; }
+  .prose > :first-child { margin-top: 0; }
+  .prose p, .prose ul, .prose ol, .prose blockquote, .prose pre, .prose .table { margin: 0 0 1em; }
+  .prose h2, .prose h3, .prose h4 { line-height: 1.3; margin: 1.6em 0 .5em; }
+  .prose h2 { font-size: 26px; } .prose h3 { font-size: 22px; } .prose h4 { font-size: 20px; }
+  .prose ul, .prose ol { padding-left: 1.4em; }
+  .prose li { margin: .35em 0; } .prose li > ul, .prose li > ol { margin: 0; }
+  .prose blockquote { margin-left: 0; padding-left: 1.1em; border-left: 2px solid var(--accent); }
+  .prose blockquote > :last-child { margin-bottom: 0; }
+  .prose hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+  .prose code { font: .82em var(--code); background: var(--field); padding: .1em .3em; border-radius: 4px; }
+  .prose pre { background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 16px; overflow-x: auto; line-height: 1.5; }
+  .prose pre code { padding: 0; background: none; font-size: 15px; }
+  .prose .table { overflow-x: auto; }
+  .prose table { border-collapse: collapse; font: 16px/1.5 var(--ui); }
+  .prose th, .prose td { text-align: left; vertical-align: top; padding: 8px 18px 8px 0; border-bottom: 1px solid var(--line); }
+
+  button, .button { font: 500 16px var(--ui); padding: 10px 18px; border: 1px solid transparent; border-radius: 8px; background: var(--accent); color: var(--on-accent); cursor: pointer; text-decoration: none; display: inline-block; }
+  button:hover, .button:hover { filter: brightness(1.1); }
+  button:disabled { opacity: .6; cursor: default; }
+  .quiet { background: none; color: var(--muted); padding-inline: 8px; }
+  .quiet:hover { color: var(--text); text-decoration: underline; }
+  .danger, .hint.danger { color: var(--danger); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 40px; }
+  .actions time { color: var(--muted); font-size: 14px; margin-left: auto; }
+
+  .list { list-style: none; margin: 20px 0 0; padding: 0; }
+  .list a { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding: 15px 0; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; font: 20px/1.35 var(--read); }
+  .list a span { min-width: 0; overflow-wrap: anywhere; }
+  .list a:hover span { color: var(--accent); }
+  .list time { flex: none; color: var(--muted); font: 14px var(--ui); }
+
+  input, textarea { width: 100%; color: var(--text); background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; font: 17px/1.55 var(--ui); }
+  input::placeholder, textarea::placeholder { color: var(--muted); }
+  textarea { min-height: 46vh; resize: vertical; }
+  label { display: block; font-weight: 500; margin: 0 0 6px; }
+  .field { margin-bottom: 22px; }
+  .hint { color: var(--muted); margin: 0 0 24px; }
+  .status { margin: 16px 0; }
+  .status:empty { display: none; }
+  .status + .hint { font-size: 14px; margin-top: 16px; }
+  .error { color: var(--danger); margin: 16px 0 0; }
+  .error:empty { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <a class="name" href="#/">Daily Wisdom</a>
+  <nav aria-label="Main">
+    <a href="#/">Random</a>
+    <a href="#/all">All</a>
+    <a href="#/new">Add</a>
+  </nav>
+</header>
+<main id="main" tabindex="-1"></main>
+<input id="picker" type="file" multiple hidden accept=".zip,.md,.markdown,.txt,application/zip,text/markdown,text/plain">
+
+<script>
+const main = document.getElementById('main');
+const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+/* ---------- Markdown to HTML. Everything is escaped before it reaches the page. ---------- */
+
+function inline(src) {
+  const kept = [];
+  const keep = html => `\u0000${kept.push(html) - 1}\u0000`;
+  let s = src.replace(/\u0000/g, '')
+    .replace(/(`+)(.+?)\1(?!`)/g, (_, t, code) => keep(`<code>${esc(code.trim())}</code>`))
+    .replace(/\\([\\`*_{}\[\]()#+\-.!>|~])/g, (_, c) => keep(esc(c)));
+  s = esc(s)
+    .replace(/\[([^\]]+)\]\((https?:\/\/(?:[^\s()]|\([^\s()]*\))+)\)/g, (_, text, url) =>
+      `${keep(`<a href="${url}" target="_blank" rel="noopener noreferrer">`)}${text}${keep('</a>')}`)
+    .replace(/\*\*(?=\S)(.+?)(?<=\S)\*\*/g, '<strong>$1</strong>')
+    .replace(/(?<!\w)__(?=\S)(.+?)(?<=\S)__(?!\w)/g, '<strong>$1</strong>')
+    .replace(/\*(?=[^\s*])(.+?)(?<=[^\s*])\*/g, '<em>$1</em>')
+    .replace(/(?<!\w)_(?=\S)(.+?)(?<=\S)_(?!\w)/g, '<em>$1</em>')
+    .replace(/~~(?=\S)(.+?)(?<=\S)~~/g, '<del>$1</del>')
+    .replace(/\n/g, '<br>');
+  while (/\u0000\d+\u0000/.test(s)) s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => kept[i]);
+  return s;
+}
+
+const ITEM = /^( *)([-*+•]|\d+[.)])\s+(.*)$/;
+const FENCE = /^ {0,3}(`{3,}|~{3,})/;
+const RULE = /^ {0,3}([-*_])( *\1){2,} *$/;
+const TABLE_RULE = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
+const isTable = (lines, i) => lines[i].includes('|') && (lines[i + 1] || '').includes('|') && TABLE_RULE.test(lines[i + 1]);
+const cells = row => row.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map(c => inline(c.trim().replace(/\\\|/g, '|')));
+
+function markdown(src) {
+  const lines = src.replace(/\r\n?/g, '\n').replace(/\t/g, '    ').split('\n');
+  const startsBlock = i => FENCE.test(lines[i]) || RULE.test(lines[i]) || ITEM.test(lines[i]) ||
+    /^ {0,3}(#{1,6}\s|>)/.test(lines[i]) || isTable(lines, i);
+  let out = '', i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+    let m;
+    if (!line.trim()) { i++; continue; }
+
+    if ((m = line.match(FENCE))) {
+      const code = [];
+      for (i++; i < lines.length && !lines[i].trim().startsWith(m[1]); i++) code.push(lines[i]);
+      i++;
+      out += `<pre><code>${esc(code.join('\n'))}</code></pre>`;
+    } else if ((m = line.match(/^ {0,3}(#{1,6})\s+(.*?)\s*#*$/))) {
+      const level = Math.min(Math.max(m[1].length, 2), 4);   // the entry title is the only h1
+      out += `<h${level}>${inline(m[2])}</h${level}>`;
+      i++;
+    } else if (RULE.test(line)) {
+      out += '<hr>';
+      i++;
+    } else if (/^ {0,3}>/.test(line)) {
+      const quote = [];
+      while (i < lines.length && /^ {0,3}>/.test(lines[i])) quote.push(lines[i++].replace(/^ {0,3}> ?/, ''));
+      out += `<blockquote>${markdown(quote.join('\n'))}</blockquote>`;
+    } else if (isTable(lines, i)) {
+      out += `<div class="table"><table><thead><tr>${cells(line).map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>`;
+      for (i += 2; i < lines.length && lines[i].includes('|'); i++)
+        out += `<tr>${cells(lines[i]).map(c => `<td>${c}</td>`).join('')}</tr>`;
+      out += '</tbody></table></div>';
+    } else if ((m = line.match(ITEM))) {
+      const indent = m[1].length, ordered = /\d/.test(m[2]), items = [];
+      while (i < lines.length) {
+        const item = lines[i].match(ITEM);
+        if (item && item[1].length <= indent + 1) {
+          if (/\d/.test(item[2]) !== ordered || item[1].length < indent || RULE.test(lines[i])) break;
+          items.push([item[3]]);
+          i++;
+        } else if (!lines[i].trim()) {
+          // A blank line ends the list unless more of it follows.
+          let next = i;
+          while (next < lines.length && !lines[next].trim()) next++;
+          const following = lines[next] || '', nextItem = following.match(ITEM);
+          if (!(nextItem && nextItem[1].length >= indent) && !/^ {2,}/.test(following.slice(indent))) break;
+          items.at(-1).push('');
+          i = next;
+        } else if (/^ {2,}/.test(lines[i].slice(indent)) || !startsBlock(i)) {
+          items.at(-1).push(lines[i++]);
+        } else break;
+      }
+      const html = items.map(([first, ...rest]) => {
+        const pad = Math.min(...rest.filter(l => l.trim()).map(l => l.match(/^ */)[0].length));
+        const text = [first, ...rest.map(l => l.slice(Number.isFinite(pad) ? pad : 0))].join('\n').trim();
+        return `<li>${markdown(text).replace(/^<p>([\s\S]*?)<\/p>/, '$1')}</li>`;
+      }).join('');
+      const start = parseInt(m[2]);
+      out += ordered ? `<ol${start !== 1 ? ` start="${start}"` : ''}>${html}</ol>` : `<ul>${html}</ul>`;
+    } else {
+      const text = [line.trim()];
+      for (i++; i < lines.length && lines[i].trim() && !startsBlock(i); i++) text.push(lines[i].trim());
+      out += `<p>${inline(text.join('\n'))}</p>`;
+    }
+  }
+  return out;
+}
+
+/* ---------- Pasted rich text to markdown, so formatting copied from a chat survives. ---------- */
+
+function toMarkdown(html) {
+  const wrap = (mark, text) => text.trim() ? text.replace(/^(\s*)([\s\S]*?)(\s*)$/, `$1${mark}$2${mark}$3`) : text;
+  const kids = node => [...node.childNodes].map(walk).join('');
+  const block = text => `\n\n${text.trim()}\n\n`;
+
+  function list(node) {
+    let n = parseInt(node.getAttribute('start')) || 1;
+    return [...node.children].filter(c => c.tagName === 'LI').map(li => {
+      const marker = node.tagName === 'OL' ? `${n++}. ` : '- ';
+      return marker + kids(li).trim().replace(/\n{2,}(?=\s*(?:- |\d+\. ))/g, '\n').replace(/\n(?=.)/g, '\n' + ' '.repeat(marker.length));
+    }).join('\n');
+  }
+
+  function walk(node) {
+    if (node.nodeType === Node.TEXT_NODE) return node.data.replace(/\s+/g, ' ');
+    if (node.nodeType !== Node.ELEMENT_NODE) return '';
+    const tag = node.tagName;
+    switch (tag) {
+      case 'STYLE': case 'SCRIPT': case 'BUTTON': case 'SVG': case 'svg': return '';
+      case 'BR': return '\n';
+      case 'HR': return block('---');
+      case 'STRONG': return wrap('**', kids(node));
+      // Google Docs wraps whole selections in <b style="font-weight:normal">.
+      case 'B': return node.style.fontWeight === 'normal' ? kids(node) : wrap('**', kids(node));
+      case 'EM': case 'I': return wrap('*', kids(node));
+      case 'CODE': return '`' + node.textContent + '`';
+      case 'PRE': return `\n\n\`\`\`\n${(node.querySelector('code') || node).textContent.replace(/\n$/, '')}\n\`\`\`\n\n`;
+      case 'A': {
+        const text = kids(node), url = node.getAttribute('href') || '';
+        return /^https?:/.test(url) && text.trim() ? `[${text.trim()}](${url})` : text;
+      }
+      case 'H1': case 'H2': case 'H3': case 'H4': case 'H5': case 'H6':
+        return block('#'.repeat(+tag[1]) + ' ' + kids(node).trim().replace(/\*\*/g, ''));
+      case 'UL': case 'OL': return block(list(node));
+      case 'BLOCKQUOTE': return block(kids(node).trim().replace(/\n{3,}/g, '\n\n').replace(/^/gm, '> '));
+      case 'TABLE': {
+        const rows = [...node.rows].map(r => `| ${[...r.cells].map(c => kids(c).trim().replace(/\s+/g, ' ').replace(/\|/g, '\\|')).join(' | ')} |`);
+        if (rows.length) rows.splice(1, 0, `|${' --- |'.repeat(node.rows[0].cells.length)}`);
+        return block(rows.join('\n'));
+      }
+      case 'P': case 'DIV': case 'SECTION': case 'ARTICLE': return block(kids(node));
+      default: return kids(node);
+    }
+  }
+  return walk(new DOMParser().parseFromString(html, 'text/html').body).replace(/\n{3,}/g, '\n\n').trim();
+}
+
+function pasteAsMarkdown(event) {
+  const html = event.clipboardData.getData('text/html');
+  const plain = event.clipboardData.getData('text/plain');
+  const alreadyMarkdown = /\*\*\S|^#{1,6} |^```|^[-*] /m.test(plain);
+  if (alreadyMarkdown || !/<(p|strong|b|em|i|h[1-6]|ul|ol|blockquote|pre|table)[\s>]/i.test(html)) return;
+  const text = toMarkdown(html);
+  if (!text) return;
+  event.preventDefault();
+  document.execCommand('insertText', false, text);   // keeps the browser's undo working
+}
+
+/* ---------- Storage: every entry lives in this browser's localStorage. ---------- */
+
+// GitHub Pages sites under one username share storage, hence the prefix.
+const STORE = 'daily-wisdom:entries', DRAFT = 'daily-wisdom:draft';
+
+const load = () => JSON.parse(localStorage.getItem(STORE) || '[]').sort((a, b) => b.created - a.created);
+
+function store(entries) {
+  try {
+    localStorage.setItem(STORE, JSON.stringify(entries));
+  } catch {
+    throw new Error('This browser’s storage is full, so nothing was saved. Export your wisdom, then delete some entries.');
+  }
+  navigator.storage?.persist?.().catch(() => {});   // ask the browser not to clear it when space is low
+}
+
+/** Use the given title, or take one from the start of the body. */
+function splitTitle(title, body) {
+  title = title.trim().replace(/\s+/g, ' ');
+  body = body.replace(/\r\n?/g, '\n').replace(/^\n+|\s+$/g, '');
+  if (title) return { title, body };
+  const [first, ...rest] = body.trimStart().split('\n');
+  if (/^#{1,6}\s/.test(first))
+    return { title: first.replace(/^#+|#+$/g, '').replace(/\*\*/g, '').trim() || 'Untitled', body: rest.join('\n').replace(/^\n+/, '') };
+  let plain = first.replace(/[*_`>#]/g, '').trim();
+  if (plain.length > 60) plain = plain.slice(0, 60).replace(/\s+\S*$/, '') + '…';
+  return { title: plain || 'Untitled', body };
+}
+
+function save(id, title, body) {
+  if (!title.trim() && !body.trim()) throw new Error('There is nothing to save yet.');
+  const entries = load(), now = Date.now();
+  let entry = entries.find(e => e.id === id);
+  if (id && !entry) throw new Error('That entry no longer exists.');
+  if (!entry) entries.push(entry = { id: crypto.randomUUID(), created: now });
+  Object.assign(entry, splitTitle(title, body), { updated: now });
+  store(entries);
+  return entry;
+}
+
+const remove = id => store(load().filter(e => e.id !== id));
+
+/* ---------- Entries as markdown files ---------- */
+
+const toFile = e => `---
+id: ${e.id}
+saved: ${new Date(e.created).toISOString()}
+edited: ${new Date(e.updated).toISOString()}
+---
+
+# ${e.title}
+
+${e.body}
+`;
+
+/** Reads our own exports and any other markdown file. `id` is missing for the latter. */
+function fromFile({ name, text, modified }) {
+  text = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  const meta = {};
+  const front = text.match(/^---\n([\s\S]*?)\n---(?:\n|$)/);
+  if (front && /^id: /m.test(front[1]) && /^saved: /m.test(front[1])) {
+    for (const line of front[1].split('\n')) {
+      const [, key, value] = line.match(/^(\w+):\s*(.*?)\s*$/) || [];
+      if (key) meta[key] = value;
+    }
+    text = text.slice(front[0].length);
+  }
+  text = text.replace(/^\s*\n/, '').trimEnd();
+  const heading = text.match(/^#[ \t]+(.+?)[ \t]*(?:\n|$)/);
+  const title = heading ? heading[1] : name.split('/').pop().replace(/\.\w+$/, '');
+  const created = Date.parse(meta.saved) || modified || Date.now();
+  return {
+    id: /^[\w-]{1,64}$/.test(meta.id || '') ? meta.id : undefined,
+    ...splitTitle(title, heading ? text.slice(heading[0].length) : text),
+    created,
+    updated: Date.parse(meta.edited) || created,
+  };
+}
+
+function exportAll() {
+  const used = new Set();
+  const files = load().map(e => {
+    const base = e.title.toLowerCase().replace(/['’]/g, '').replace(/[^\p{L}\p{N}\p{M}]+/gu, '-').slice(0, 60).replace(/^-+|-+$/g, '') || 'wisdom';
+    let name = base;
+    for (let n = 2; used.has(name); n++) name = `${base}-${n}`;
+    used.add(name);
+    return { name: `${name}.md`, text: toFile(e) };
+  });
+  const now = new Date(), two = n => String(n).padStart(2, '0');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(zip(files));
+  a.download = `daily-wisdom-${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}.zip`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+}
+
+/** Adds to what is here and never deletes. All of the files are read before anything is stored. */
+async function importFiles(files) {
+  const incoming = [];
+  for (const file of files) {
+    try {
+      if (/\.zip$/i.test(file.name)) incoming.push(...(await unzip(file)).map(fromFile));
+      else incoming.push(fromFile({ name: file.name, text: await file.text(), modified: file.lastModified }));
+    } catch {
+      throw new Error(`“${file.name}” couldn’t be read, so nothing was imported.`);
+    }
+  }
+  if (!incoming.length) throw new Error('There are no markdown files in there.');
+
+  const entries = load(), seen = new Set();
+  const count = { added: 0, updated: 0, skipped: 0 };
+  for (const entry of incoming) {
+    if (seen.has(entry.id)) entry.id = undefined;   // a copied file: keep both
+    const mine = entry.id && entries.find(e => e.id === entry.id);
+    const same = e => e.title === entry.title && e.body === entry.body;
+    if (mine) {
+      seen.add(entry.id);
+      if (same(mine) || entry.updated < mine.updated) count.skipped++;
+      else { Object.assign(mine, entry); count.updated++; }
+    } else if (entries.some(same)) {
+      count.skipped++;
+    } else {
+      entry.id ||= crypto.randomUUID();
+      seen.add(entry.id);
+      entries.push(entry);
+      count.added++;
+    }
+  }
+  if (count.added || count.updated) store(entries);
+  return `Import finished: ${count.added} added, ${count.updated} updated, ${count.skipped} already here.`;
+}
+
+/* ---------- Just enough of the zip format ---------- */
+
+function crc32(bytes) {
+  let crc = ~0;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let k = 0; k < 8; k++) crc = (crc >>> 1) ^ (crc & 1 ? 0xEDB88320 : 0);
+  }
+  return ~crc >>> 0;
+}
+
+/** Writes uncompressed zips, which every system can open. */
+function zip(files) {
+  const encoder = new TextEncoder(), local = [], central = [], d = new Date();
+  const time = d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1;
+  const day = (d.getFullYear() - 1980) << 9 | (d.getMonth() + 1) << 5 | d.getDate();
+  const record = fields => {
+    const view = new DataView(new ArrayBuffer(fields.reduce((n, [size]) => n + size, 0)));
+    let at = 0;
+    for (const [size, value] of fields) {
+      size === 2 ? view.setUint16(at, value, true) : view.setUint32(at, value, true);
+      at += size;
+    }
+    return new Uint8Array(view.buffer);
+  };
+  let offset = 0, centralSize = 0;
+  for (const file of files) {
+    const name = encoder.encode(file.name), data = encoder.encode(file.text);
+    // version, UTF-8 names, no compression, time, date, checksum, sizes, name length, extra length
+    const shared = [[2, 20], [2, 0x0800], [2, 0], [2, time], [2, day], [4, crc32(data)],
+      [4, data.length], [4, data.length], [2, name.length], [2, 0]];
+    const head = record([[4, 0x04034b50], ...shared]);
+    const entry = record([[4, 0x02014b50], [2, 0x0314], ...shared, [2, 0], [2, 0], [2, 0],
+      [4, 0x81A40000], [4, offset]]);   // marked as a Unix file, rw-r--r--, or `unzip` garbles non-English names
+    local.push(head, name, data);
+    central.push(entry, name);
+    offset += head.length + name.length + data.length;
+    centralSize += entry.length + name.length;
+  }
+  const end = record([[4, 0x06054b50], [2, 0], [2, 0], [2, files.length], [2, files.length], [4, centralSize], [4, offset], [2, 0]]);
+  return new Blob([...local, ...central, end], { type: 'application/zip' });
+}
+
+/** Reads the markdown files from a zip, including one that was unpacked, edited and zipped again. */
+async function unzip(file) {
+  const buffer = await file.arrayBuffer(), view = new DataView(buffer), files = [];
+  let end = buffer.byteLength - 22;
+  while (view.getUint32(end, true) !== 0x06054b50) end--;   // throws if this isn't a zip
+  let at = view.getUint32(end + 16, true);
+  for (let n = view.getUint16(end + 10, true); n > 0; n--) {
+    if (view.getUint32(at, true) !== 0x02014b50) throw new Error('Damaged zip');
+    const u16 = o => view.getUint16(at + o, true), u32 = o => view.getUint32(at + o, true);
+    const name = new TextDecoder().decode(new Uint8Array(buffer, at + 46, u16(28)));
+    if (/\.(md|markdown|txt)$/i.test(name) && !/(^|\/)(\.|__MACOSX\/)/.test(name)) {
+      const start = u32(42), method = u16(10), day = u16(14), time = u16(12);
+      const from = start + 30 + view.getUint16(start + 26, true) + view.getUint16(start + 28, true);
+      let data = new Blob([new Uint8Array(buffer, from, u32(20))]);
+      if (method === 8) data = new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw')));
+      else if (method !== 0) throw new Error('Unsupported compression');
+      const bytes = new Uint8Array(await data.arrayBuffer());
+      if (crc32(bytes) !== u32(16)) throw new Error('Damaged zip');
+      files.push({
+        name,
+        text: new TextDecoder().decode(bytes),
+        modified: new Date((day >> 9) + 1980, (day >> 5 & 15) - 1, day & 31, time >> 11, time >> 5 & 63).getTime(),
+      });
+    }
+    at += 46 + u16(28) + u16(30) + u16(32);
+  }
+  return files;
+}
+
+/* ---------- Views ---------- */
+
+const date = e => {
+  const d = new Date(e.created);
+  return `<time datetime="${d.toISOString()}">${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</time>`;
+};
+const link = (view, id) => `#/${view}/${encodeURIComponent(id)}`;
+
+let lastRandom = null;
+
+function showEmpty() {
+  main.innerHTML = `<h1>Nothing saved yet</h1>
+    <p class="hint">Paste in the first thing you want to keep, or import a previous export. Everything stays in this browser, on this device.</p>
+    <a class="button" href="#/new">Add wisdom</a>
+    <button class="quiet" id="import">Import</button>
+    <p class="hint status" role="status"></p>`;
+  bindImport();
+}
+
+const picker = document.getElementById('picker');
+
+function bindImport() {
+  document.getElementById('import').onclick = () => picker.click();
+}
+
+picker.onchange = async () => {
+  const files = [...picker.files];
+  picker.value = '';   // so the same file can be chosen again
+  if (!files.length) return;
+  let message, failed = false;
+  try {
+    message = await importFiles(files);
+    if (location.hash === '#/all') route();
+    else {
+      addEventListener('hashchange', () => showStatus(message), { once: true });
+      location.hash = '#/all';
+    }
+  } catch (e) { message = e.message; failed = true; }
+  showStatus(message, failed);
+};
+
+function showStatus(message, failed = false) {
+  const status = main.querySelector('.status');
+  if (!status) return;
+  status.textContent = message;
+  status.classList.toggle('danger', failed);
+}
+
+function showEntry(entry, random) {
+  main.innerHTML = `<article><h1>${esc(entry.title)}</h1><div class="prose">${markdown(entry.body)}</div></article>
+    <div class="actions">
+      ${random ? '<button id="another">Show another</button>' : ''}
+      <a class="button quiet" href="${link('edit', entry.id)}">Edit</a>
+      ${date(entry)}
+    </div>`;
+  if (random) document.getElementById('another').onclick = () => { route(); scrollTo(0, 0); };
+}
+
+function showRandom(entries) {
+  if (!entries.length) return showEmpty();
+  const fresh = entries.filter(e => e.id !== lastRandom);
+  const pool = fresh.length ? fresh : entries;
+  const entry = pool[Math.floor(Math.random() * pool.length)];
+  lastRandom = entry.id;
+  showEntry(entry, true);
+}
+
+function showAll(entries) {
+  if (!entries.length) return showEmpty();
+  main.innerHTML = `<h1>All wisdom</h1>
+    <input id="filter" type="search" placeholder="Search headings and text" aria-label="Search headings and text">
+    <ul class="list"></ul><p class="hint" id="none" role="status"></p>
+    <div class="actions">
+      <button id="export">Export all</button>
+      <button class="quiet" id="import">Import</button>
+    </div>
+    <p class="hint status" role="status"></p>
+    <p class="hint">Your wisdom is stored only in this browser. Export it now and then as a backup, or to move it to another device.</p>`;
+  document.getElementById('export').onclick = exportAll;
+  bindImport();
+  const filter = document.getElementById('filter');
+  const draw = () => {
+    const q = filter.value.trim().toLowerCase();
+    const found = entries.filter(e => (e.title + '\n' + e.body).toLowerCase().includes(q));
+    main.querySelector('.list').innerHTML = found
+      .map(e => `<li><a href="${link('read', e.id)}"><span>${esc(e.title)}</span>${date(e)}</a></li>`).join('');
+    document.getElementById('none').textContent = found.length ? '' : 'Nothing matches that search.';
+  };
+  filter.oninput = draw;
+  draw();
+}
+
+function showForm(entry) {
+  const draft = entry || JSON.parse(localStorage.getItem(DRAFT) || '{"title":"","body":""}');
+  main.innerHTML = `<h1>${entry ? 'Edit' : 'Add wisdom'}</h1>
+    <form>
+      <div class="field"><label for="title">Heading</label>
+        <input id="title" autocomplete="off" placeholder="Leave blank to use the first line"></div>
+      <div class="field"><label for="body">Text</label>
+        <textarea id="body" placeholder="Paste here. Formatting is kept as markdown."></textarea></div>
+      <div class="actions" style="margin-top:0">
+        <button>Save</button>
+        ${entry ? `<a class="button quiet" href="${link('read', entry.id)}">Cancel</a>
+          <button type="button" class="quiet danger" id="delete" style="margin-left:auto">Delete</button>` : ''}
+      </div>
+      <p class="error" role="alert"></p>
+    </form>`;
+  const form = main.querySelector('form'), title = form.querySelector('#title'), body = form.querySelector('#body');
+  const error = form.querySelector('.error');
+  title.value = draft.title;
+  body.value = draft.body;
+  body.addEventListener('paste', pasteAsMarkdown);
+  if (!entry) {
+    form.oninput = () => localStorage.setItem(DRAFT, JSON.stringify({ title: title.value, body: body.value }));
+    body.focus();
+  }
+
+  form.onsubmit = event => {
+    event.preventDefault();
+    error.textContent = '';
+    try {
+      const saved = save(entry?.id, title.value, body.value);
+      if (!entry) localStorage.removeItem(DRAFT);
+      location.hash = link('read', saved.id);
+    } catch (e) { error.textContent = e.message; }
+  };
+  if (entry) form.querySelector('#delete').onclick = () => {
+    if (!confirm(`Delete “${entry.title}”? This can’t be undone.`)) return;
+    try {
+      remove(entry.id);
+      location.hash = '#/all';
+    } catch (e) { error.textContent = e.message; }
+  };
+}
+
+function route() {
+  const [, view = '', raw = ''] = location.hash.split('/');
+  document.querySelectorAll('nav a').forEach(a =>
+    a.getAttribute('href') === `#/${view}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  try {
+    if (view === 'new') return showForm();
+    const entries = load();
+    if (view === '') return showRandom(entries);
+    if (view === 'all') return showAll(entries);
+    const entry = entries.find(e => e.id === decodeURIComponent(raw));
+    if (entry && view === 'read') return showEntry(entry);
+    if (entry && view === 'edit') return showForm(entry);
+    main.innerHTML = '<h1>That page isn’t here</h1><p class="hint">It may have been renamed or deleted.</p><a class="button" href="#/all">See all wisdom</a>';
+  } catch (e) {
+    main.innerHTML = `<h1>Couldn’t load your wisdom</h1><p class="error">${esc(e.message)}</p>`;
+  }
+}
+
+addEventListener('hashchange', () => { scrollTo(0, 0); route(); });
+route();
+</script>
+</body>
+</html>
