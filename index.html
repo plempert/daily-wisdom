@@ -274,15 +274,20 @@ function store(entries) {
   navigator.storage?.persist?.().catch(() => {});   // ask the browser not to clear it when space is low
 }
 
-/** Use the given title, or take one from the start of the body. */
+/** Use the given title, or move the first line of the body into it. */
 function splitTitle(title, body) {
   title = title.trim().replace(/\s+/g, ' ');
   body = body.replace(/\r\n?/g, '\n').replace(/^\n+|\s+$/g, '');
   if (title) return { title, body };
   const [first, ...rest] = body.trimStart().split('\n');
-  if (/^#{1,6}\s/.test(first))
-    return { title: first.replace(/^#+|#+$/g, '').replace(/\*\*/g, '').trim() || 'Untitled', body: rest.join('\n').replace(/^\n+/, '') };
-  let plain = first.replace(/[*_`>#]/g, '').trim();
+  const isHeading = /^#{1,6}\s/.test(first);
+  const isBlock = ITEM.test(first) || FENCE.test(first) || RULE.test(first) || /^[>|]/.test(first);
+  if (isHeading || (first.length <= 120 && !isBlock)) {
+    const text = (isHeading ? first.replace(/^#+|#+\s*$/g, '') : first).replace(/\*+|__|`/g, '').trim();
+    if (text) return { title: text, body: rest.join('\n').replace(/^\s*\n/, '').replace(/^\n+/, '') };
+  }
+  // The text opens with a long paragraph, a list or a quote: leave it whole and name the entry after it.
+  let plain = first.replace(ITEM, '$3').replace(/[*_`>#]/g, '').trim();
   if (plain.length > 60) plain = plain.slice(0, 60).replace(/\s+\S*$/, '') + '…';
   return { title: plain || 'Untitled', body };
 }
@@ -555,13 +560,12 @@ function showAll(entries) {
 }
 
 function showForm(entry) {
-  const draft = entry || JSON.parse(localStorage.getItem(DRAFT) || '{"title":"","body":""}');
+  const draft = entry || JSON.parse(localStorage.getItem(DRAFT) || '{"body":""}');
   main.innerHTML = `<h1>${entry ? 'Edit' : 'Add wisdom'}</h1>
     <form>
-      <div class="field"><label for="title">Heading</label>
-        <input id="title" autocomplete="off" placeholder="Leave blank to use the first line"></div>
+      ${entry ? '<div class="field"><label for="title">Heading</label><input id="title" autocomplete="off"></div>' : ''}
       <div class="field"><label for="body">Text</label>
-        <textarea id="body" placeholder="Paste here. Formatting is kept as markdown."></textarea></div>
+        <textarea id="body" placeholder="Paste here. The first line becomes the heading."></textarea></div>
       <div class="actions" style="margin-top:0">
         <button>Save</button>
         ${entry ? `<a class="button quiet" href="${link('read', entry.id)}">Cancel</a>
@@ -571,11 +575,11 @@ function showForm(entry) {
     </form>`;
   const form = main.querySelector('form'), title = form.querySelector('#title'), body = form.querySelector('#body');
   const error = form.querySelector('.error');
-  title.value = draft.title;
+  if (entry) title.value = entry.title;
   body.value = draft.body;
   body.addEventListener('paste', pasteAsMarkdown);
   if (!entry) {
-    form.oninput = () => localStorage.setItem(DRAFT, JSON.stringify({ title: title.value, body: body.value }));
+    form.oninput = () => localStorage.setItem(DRAFT, JSON.stringify({ body: body.value }));
     body.focus();
   }
 
@@ -583,7 +587,7 @@ function showForm(entry) {
     event.preventDefault();
     error.textContent = '';
     try {
-      const saved = save(entry?.id, title.value, body.value);
+      const saved = save(entry?.id, title?.value ?? '', body.value);
       if (!entry) localStorage.removeItem(DRAFT);
       location.hash = link('read', saved.id);
     } catch (e) { error.textContent = e.message; }
